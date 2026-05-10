@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assignment Evaluator | Premium Education Tool</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #a855f7;
+            --accent: #f472b6;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --glass-blur: blur(12px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2 i { color: var(--primary); }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* File Upload Styling */
+        .drop-zone {
+            border: 2px dashed var(--card-border);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .drop-zone i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .drop-zone p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .drop-zone .file-info {
+            color: var(--success);
+            font-weight: 600;
+            margin-top: 10px;
+            display: none;
+        }
+
+        #fileInput { display: none; }
+
+        textarea, input[type="number"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        textarea:focus, input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        textarea { min-height: 120px; resize: vertical; }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.5);
+        }
+
+        button:active { transform: translateY(0); }
+
+        button:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Results Styling */
+        #results {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 6px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .score-circle .big-num {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            line-height: 1;
+        }
+
+        .score-circle .small-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .metric-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .metric-val {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .result-section {
+            margin-bottom: 25px;
+        }
+
+        .result-section h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .list-container {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 15px;
+            list-style: none;
+        }
+
+        .list-container li {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .list-container li:last-child { margin-bottom: 0; }
+
+        .list-container li::before {
+            content: "\f00c";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-size: 0.8rem;
+        }
+
+        .weaknesses li::before {
+            content: "\f06a";
+            color: var(--warning);
+        }
+
+        .suggestions li::before {
+            content: "\f0eb";
+            color: var(--primary);
+        }
+
+        .feedback-text {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-muted);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Loading Overlay */
+        .loader {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 GradeFlow AI</h1>
+            <p>Empowering educators with intelligent assignment evaluation</p>
+        </header>
+
+        <div class="grid">
+            <!-- Left Panel: Input -->
+            <div class="card">
+                <h2><i class="fas fa-edit"></i> Submission Details</h2>
+                
+                <div id="errorBox" class="error-msg"></div>
+
+                <div class="input-group">
+                    <label>Student Submission</label>
+                    <div class="drop-zone" id="dropZone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag & drop PDF, DOCX or TXT</p>
+                        <p style="font-size: 0.8rem; margin-top: 5px;">or click to browse files</p>
+                        <div id="fileInfo" class="file-info"></div>
+                        <input type="file" id="fileInput" accept=".pdf,.docx,.txt">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Or Paste Text Content</label>
+                    <textarea id="studentText" placeholder="Enter student's response here..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Reference Answer / Rubric</label>
+                    <textarea id="refText" placeholder="What should the answer contain?"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Total Possible Marks</label>
+                    <input type="number" id="totalMarks" value="100" min="1">
+                </div>
+
+                <button id="evalBtn">
+                    <span>Evaluate Assignment</span>
+                    <i class="fas fa-magic"></i>
+                </button>
+            </div>
+
+            <!-- Right Panel: Results -->
+            <div class="card" style="min-height: 600px;">
+                <div id="placeholder" style="text-align: center; margin-top: 150px; color: var(--text-muted);">
+                    <i class="fas fa-robot" style="font-size: 4rem; margin-bottom: 20px; opacity: 0.3;"></i>
+                    <p>Ready to evaluate your assignment.<br>Fill in the details to begin.</p>
+                </div>
+
+                <div id="loader" class="loader">
+                    <div class="spinner"></div>
+                    <p style="animation: pulse 2s infinite;">Analyzing content with Gemini...</p>
+                </div>
+
+                <div id="results">
+                    <div class="score-card">
+                        <div class="score-circle">
+                            <span class="big-num" id="resScore">85</span>
+                            <span class="small-text">out of <span id="resMax">100</span></span>
+                        </div>
+                        <h2 style="justify-content: center; margin-bottom: 0;">Evaluation Report</h2>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <span class="metric-val" id="metricCorrect">90%</span>
+                            <span class="metric-label">Correctness</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-val" id="metricComplete">85%</span>
+                            <span class="metric-label">Completeness</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-val" id="metricClarity">80%</span>
+                            <span class="metric-label">Clarity</span>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3><i class="fas fa-check-circle" style="color: var(--success);"></i> Key Strengths</h3>
+                        <ul class="list-container" id="strengthsList"></ul>
+                    </div>
+
+                    <div class="result-section">
+                        <h3><i class="fas fa-exclamation-triangle" style="color: var(--warning);"></i> Areas to Improve</h3>
+                        <ul class="list-container weaknesses" id="weaknessesList"></ul>
+                    </div>
+
+                    <div class="result-section">
+                        <h3><i class="fas fa-lightbulb" style="color: var(--primary);"></i> Suggestions</h3>
+                        <ul class="list-container suggestions" id="suggestionsList"></ul>
+                    </div>
+
+                    <div class="result-section">
+                        <h3><i class="fas fa-comment-dots"></i> Detailed Feedback</h3>
+                        <div class="feedback-text" id="feedbackContent"></div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="secondary-btn" id="copyBtn">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button class="secondary-btn" id="resetBtn">
+                            <i class="fas fa-redo"></i> New
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        // DOM Elements
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const studentText = document.getElementById('studentText');
+        const refText = document.getElementById('refText');
+        const totalMarksInput = document.getElementById('totalMarks');
+        const evalBtn = document.getElementById('evalBtn');
+        const errorBox = document.getElementById('errorBox');
+        
+        const loader = document.getElementById('loader');
+        const resultsDiv = document.getElementById('results');
+        const placeholder = document.getElementById('placeholder');
+        
+        // Result fields
+        const resScore = document.getElementById('resScore');
+        const resMax = document.getElementById('resMax');
+        const metricCorrect = document.getElementById('metricCorrect');
+        const metricComplete = document.getElementById('metricComplete');
+        const metricClarity = document.getElementById('metricClarity');
+        const strengthsList = document.getElementById('strengthsList');
+        const weaknessesList = document.getElementById('weaknessesList');
+        const suggestionsList = document.getElementById('suggestionsList');
+        const feedbackContent = document.getElementById('feedbackContent');
+        
+        // Buttons
+        const copyBtn = document.getElementById('copyBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // File Upload Logic
+        dropZone.onclick = () => fileInput.click();
+        
+        dropZone.ondragover = (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        };
+        
+        dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+        
+        dropZone.ondrop = (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        };
+        
+        fileInput.onchange = (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        };
+
+        async function handleFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            showError('');
+            fileInfo.style.display = 'block';
+            fileInfo.textContent = `Processing: ${file.name}...`;
+            
+            try {
+                const res = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!res.ok) throw new Error('Failed to process file');
+                
+                const data = await res.json();
+                studentText.value = data.text;
+                fileInfo.textContent = `✓ Loaded: ${file.name}`;
+                fileInfo.style.color = 'var(--success)';
+            } catch (err) {
+                showError('Error reading file: ' + err.message);
+                fileInfo.style.display = 'none';
+            }
+        }
+
+        // Evaluation Logic
+        evalBtn.onclick = async () => {
+            const sText = studentText.value.trim();
+            const rText = refText.value.trim();
+            const total = totalMarksInput.value;
+
+            if (!sText || !rText) {
+                showError('Please provide both student content and reference criteria.');
+                return;
+            }
+
+            // UI State
+            showError('');
+            placeholder.style.display = 'none';
+            resultsDiv.style.display = 'none';
+            loader.style.display = 'flex';
+            evalBtn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/evaluate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_answer: sText,
+                        reference_answer: rText,
+                        total_marks: parseInt(total)
+                    })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.detail || 'Evaluation failed');
+                }
+
+                const data = await res.json();
+                displayResults(data, total);
+            } catch (err) {
+                showError('Evaluation error: ' + err.message);
+                placeholder.style.display = 'block';
+            } finally {
+                loader.style.display = 'none';
+                evalBtn.disabled = false;
+            }
+        };
+
+        function displayResults(data, max) {
+            resScore.textContent = data.overall_score;
+            resMax.textContent = max;
+            
+            metricCorrect.textContent = (data.correctness_score || 0) + '%';
+            metricComplete.textContent = (data.completeness_score || 0) + '%';
+            metricClarity.textContent = (data.clarity_score || 0) + '%';
+            
+            strengthsList.innerHTML = data.strengths.map(s => `<li>${s}</li>`).join('');
+            weaknessesList.innerHTML = data.weaknesses.map(w => `<li>${w}</li>`).join('');
+            suggestionsList.innerHTML = data.suggestions.map(s => `<li>${s}</li>`).join('');
+            feedbackContent.textContent = data.feedback;
+            
+            resultsDiv.style.display = 'block';
+        }
+
+        function showError(msg) {
+            if (msg) {
+                errorBox.textContent = msg;
+                errorBox.style.display = 'block';
+            } else {
+                errorBox.style.display = 'none';
+            }
+        }
+
+        resetBtn.onclick = () => {
+            studentText.value = '';
+            refText.value = '';
+            fileInfo.style.display = 'none';
+            fileInput.value = '';
+            resultsDiv.style.display = 'none';
+            placeholder.style.display = 'block';
+            showError('');
+        };
+
+        copyBtn.onclick = () => {
+            const report = `
+EVALUATION REPORT
+Score: ${resScore.textContent} / ${resMax.textContent}
+
+Strengths:
+${strengthsList.innerText}
+
+Areas for Improvement:
+${weaknessesList.innerText}
+
+Feedback:
+${feedbackContent.innerText}
+            `.trim();
+            
+            navigator.clipboard.writeText(report);
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => copyBtn.innerHTML = originalText, 2000);
+        };
+    </script>
+</body>
+</html>
